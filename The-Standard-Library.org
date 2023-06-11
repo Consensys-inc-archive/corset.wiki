@@ -33,3 +33,7 @@ These functions define constraints to the variation of a column in the temporal 
 - =(remained-constant! X) ⊨ (Column{M}) ↦ 𝕃= :: ensures that =X= has not changed its value between the previous row and the current one
 
 - =(will-remain-constant! X) ⊨ (Column{M}) ↦ 𝕃= :: ensures that =X= will not change its value between the current row and the next one
+
+- =(did-change! X) ⊨ (Column{M}) ↦ 𝕃= :: ensures that =X= has changed value between the current row and the previous one
+
+- =(will-change! X) ⊨ (Column{M}) ↦ 𝕃= :: ensures that =X= will change its value between the current row and the next one 
