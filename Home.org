@@ -1,0 +1,31 @@
+* What is Corset?
+
+Corset is both a lisp-like language aiming at describing R1CS-backed constraint systems and the compiler and utility suite for it.
+
+As a language, it provides a typed, high-level, expressive, extensible language to write constraints, that are then compiled down to operations usable on a field backing a R1CS-based constraint proving system providing the following operations: addition, subtraction, negation and multiplication.
+
+As a utility suite, it provides many tools to export these compiled constraints to multiple languages, to inspect and debug constraint system, and to validate constraint systems on real numeric traces.
+
+** Installation
+Corset only depends on the [[https://www.rust-lang.org/][Rust language]] compiler. The build Corset, the Rust compiler must be available, installed either through your OS preferred method to install packages, or with [[https://rustup.rs/][Rustup]].
+
+Once the Rust compiler is available, Corset can simply be installed with
+#+begin_src bash
+  cargo install --git https://github.com/ConsenSys/corset
+#+end_src
+
+When new versions are released, repeating this command will ensure that you are using the latest available version.
+
+*** Development
+If you wish to work on Corset, you should first clone the Corset repo
+#+begin_src bash
+  git clone ssh://github.com/ConsenSys/corset
+#+end_src
+then build a local copy of Corset
+#+begin_src bash
+  cd corset && cargo build --release
+#+end_src
+that you can, later on, make available system-wide
+#+begin_src bash
+  cd corset && cargo install --path .
+#+end_src
