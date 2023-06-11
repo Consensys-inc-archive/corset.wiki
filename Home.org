@@ -1,6 +1,6 @@
 * What is Corset?
 
-Corset is both a lisp-like language aiming at describing R1CS-backed constraint systems and the compiler and utility suite for it.
+Corset is both a [[https://en.wikipedia.org/wiki/Common_Lisp#Syntax][lisp-like]] language aiming at describing [[https://tlu.tarilabs.com/cryptography/rank-1][R1CS]]-backed constraint systems and the compiler and utility suite for it.
 
 As a language, it provides a typed, high-level, expressive, extensible language to write constraints, that are then compiled down to operations usable on a field backing a R1CS-based constraint proving system providing the following operations: addition, subtraction, negation and multiplication.
 
