@@ -12,10 +12,10 @@ Access functions fetch the value of a column at a different row than the current
 
   - =(shift X n): (Column{M} int) -> Column{M}= :: returns the value of the column =X= =n= steps in the past (if =n= is negative) or the future (if =n= is positive)
 
-  - =(prev X) [(Column{M} -> Column{M}]= :: return the value of =X= one step in the past
+  - =(prev X) ≔ Column{M} -> Column{M}= :: return the value of =X= one step in the past
 
 
-  - =(next X): (Column{M} -> Column{M}= :: return the value of =X= one step in the future
+  - =(next X): Column{M} -> Column{M}= :: return the value of =X= one step in the future
 
 *** Variation Functions
 
