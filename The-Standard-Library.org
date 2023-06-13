@@ -10,10 +10,10 @@ These functions implement boolean and loobean conditions on their operands.
 
 *** Cutoff Functions
 These functions returns values whose interpretation is based on their zero-ness, without any assumptions on their value in the non-zero range.
-  - =(and x y) ⊨ (Any{M} Any{M}) ↦ M= :: returns a non-zero value if =x= and =y= are non-zero, zero otherwise
-  - =(or x y) ⊨ (Any{M} Any{M}) ↦ M= :: returns a non-zero value if at least one of =x= and =y= are non-zero, zero otherwise
-  - =(any x...)  ⊨ (Any{M} ...) ↦ M= :: returns a non-zero value if any of its arguments are non-zero, zero otherwise
-  - =(all x...)  ⊨ (Any{M} ...) ↦ M= :: returns a non-zero value if all of its arguments are non-zero, zero otherwise
+  - =(and x y) ⊨ (Any{M} Any{M}) ↦ M= :: returns 0 if =x= and =y= are 0, a non-zero value otherwise
+  - =(or x y) ⊨ (Any{M} Any{M}) ↦ M= :: returns 0 if =x= or =y= are 0, a non-zero value otherwise
+  - =(any x...)  ⊨ (Any{M} ...) ↦ M= :: returns 0 if any of its arguments are zero, a non-zero value otherwise
+  - =(all x...)  ⊨ (Any{M} ...) ↦ M= :: returns 0 if all of its arguments are zero, a non-zero value otherwise
 
 *** Boolean Functions
 These functions returns boolean values, which are equal to =1= when the function semantic is satisfied, and =0= otherwise.
