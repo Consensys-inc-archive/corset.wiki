@@ -15,6 +15,9 @@ These functions returns values whose interpretation is based on their zero-ness,
   - =(any x...)  ⊨ (Any{M} ...) ↦ M= :: returns 0 if any of its arguments are zero, a non-zero value otherwise
   - =(all x...)  ⊨ (Any{M} ...) ↦ M= :: returns 0 if all of its arguments are zero, a non-zero value otherwise
 
+*** Booleanise
+ - =(~ x) ⊨ Any{M} ↦ 𝔹= :: returns =1= if =x= is non-zero, =0= otherwise
+
 *** Boolean Functions
 These functions returns boolean values, which are equal to =1= when the function semantic is satisfied, and =0= otherwise.
   - =(~and x y) ⊨ (Any{M} Any{M}) ↦ 𝔹= :: returns =1= if =x= and =y= are non-zero, =0= otherwise
