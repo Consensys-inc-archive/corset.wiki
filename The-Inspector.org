@@ -4,6 +4,8 @@ The /inspector/ tool, launched with ~corset inspect --trace <TRACEFILE> <CORSET 
 
 ** The Inspector Interface
 
+![out](https://github.com/Consensys/corset/assets/1153808/0ceed937-40cc-49e7-a7e4-1df5c09c92c7)
+
 The inspector main interface is split in three parts. A bar at the top lists the different modules in the constraint system, which can be cycled through forward (=TAB=) and backward (=S-TAB=).
 
 In the middle is presented a tabular view of the currently selected module trace. Each line represents a commitment, and each column a row in the trace. The table can be browsed forward and backward row-wise (`Right` and `Left`), 100 rows at a time (=PgDown= and =PgUp=), and a thousand rows at a time (=S-PgDown= and =S-PgUp=).
