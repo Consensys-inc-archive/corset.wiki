@@ -50,4 +50,4 @@ After a valid program has been entered, the matching rows, if any, are displayed
 
  - Where =ACC_1= equals 256 and =PC= is greater than 32 :: ~ACC_1 0xff = PC 0x20 > &~
 
- - A =PUSH32= where =PC= is between 20 and 50, and `ACC_1` is greater than 128 :: ~INSTRUCTION 0oPUSH1 = PC 20 > & PC 50 < & ACC_1 128 > &~
+ - A =PUSH32= where =PC= is between 20 and 50, and ~ACC_1~ is greater than 128 :: ~INSTRUCTION 0oPUSH1 = PC 20 > & PC 50 < & ACC_1 128 > &~
