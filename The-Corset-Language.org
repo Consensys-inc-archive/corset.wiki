@@ -14,7 +14,7 @@ Although nothing prevents the user to only use the root context, Corset offers a
 
 The module system is naturally useful to group semantically linked constraint and columns, and to allow reusing the same names in different contexts, it also has deeper implications regarding the generated proof system.
 
-Indeed, it is required that all the columns within a module share the same size, and the only constraints allowed to cross module boundaries and interface them are inclusion constraints (detailed later on this page).
+Indeed, it is required that all the columns within a module share the same size, and the only constraints allowed to cross module boundaries and interface them are inclusion constraints (detailed later on).
 
 Therefore, it is of the utmost importance to clearly design a constraint system split into modules, while keeping performances and memory usage in mind.
 ** Syntax
@@ -36,6 +36,20 @@ Modules name starting with a ~#~ are reserved and can not be defined by the user
   (defplookup valid (mod1.X mod1.Z) (T U)) ;; only inclusion constraints may refer to mod1 columns
 #+end_src
 * Constants
+Constants are defined throug the ~defconst~ form, and are available within the module they are defined in. They can be defined to a numeric value, or more generally to any statically computable value.
+** Syntax
+One or more constants may be defined in a single form:
+#+begin_src lisp
+  (defconst [<NAME> <VALUE>]+)
+#+end_src
+** Example
+#+begin_src lisp
+  (defconst π 3) ;; defining a single constant
+
+  (defconst ;; defining several constants at once
+    e 2
+    max-byte (- (^ 2 8) 1)) ;; OK: (- (^ 2 8) 1) can be statically computed
+#+end_src
 * Columns
 * Constraints
 Several constraint types can be defined, addressing different use cases. Although all other constraints can be built from only vanishing constraints and inclusion constraints, Corset offers syntactic sugar for semantically more specific constraint types.
