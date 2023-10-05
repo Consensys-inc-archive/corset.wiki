@@ -7,6 +7,30 @@ equal zero at all of their evaluation points, as defined in the traces.
 The Corset language provides a high-level mean to develop complex constraint
 systems targetting this scheme.
 * A Corset Program Structure
+A constraint system, as defined by Corset, requires the following interacting pieces:
+  - one or more *modules*;
+  - each containing several *columns*;
+  - and several *constraints* on these columns.
+
+The numeric values of the *columns* will then be provided in *traces*, that may satisfies the constraint system iff there are no incoherences between their numeric values and the defined constraints.
+** Example
+Here is a toy constraint system enforcing that the given module is actually computing the multiplicative table of 3, from 0 to 10:
+#+begin_src lisp
+  (module table-of-3) ;; define a module
+  (defcolumns  ;; specifies that our traces will contain two columns, argument and result
+   argument
+   result)
+
+  (defconstraint check-multiplications () (eq! result (* 3 argument))) ;; each result is equal to 3×argument
+
+  (defconstraint first-argument (:domain {0}) (vanishes! argument))    ;; argument[0] == 0
+
+  (defconstraint last-argument (:domain {-1}) (eq! argument 10))       ;; argument[:last] == 10
+
+  (defconstaint argument-increase () (will-inc! argument 1))           ;; argument[i+1] = argument[i] + 1
+#+end_src
+
+This module will only be validated by a trace whose ~argument~ column sweep through the [0; 10] range, and whose ~result~ column values are everywhere equal to thrice the matching value in the ~argument~ column.
 * The Type System
 * Modules
 ** Why Modules?
