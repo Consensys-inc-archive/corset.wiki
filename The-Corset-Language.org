@@ -21,13 +21,17 @@ Here is a toy constraint system enforcing that the ~table-of-3~ module is actual
    argument
    result)
 
-  (defconstraint check-multiplications () (eq! result (* 3 argument))) ;; each result is equal to 3×argument
+  (defconst    ;; we want to prove the multiplication table from 0 to 10
+    START 0
+    END   10)
 
-  (defconstraint first-argument (:domain {0}) (vanishes! argument))    ;; argument[0] == 0
+  (defconstraint check-multiplications () (eq! result (* 3 argument)))  ;; each result is equal to 3×argument
 
-  (defconstraint last-argument (:domain {-1}) (eq! argument 10))       ;; argument[:last] == 10
+  (defconstraint first-argument (:domain {0}) (eq! argument START))     ;; argument[0] == 0
 
-  (defconstaint argument-increase () (will-inc! argument 1))           ;; argument[i+1] = argument[i] + 1
+  (defconstraint last-argument (:domain {-1}) (eq! argument END))       ;; argument[:last] == 10
+
+  (defconstaint argument-increase () (will-inc! argument 1))            ;; argument[i+1] = argument[i] + 1
 #+end_src
 
 This module will only be validated by a trace whose ~argument~ column sweep through the [0; 10] range, and whose ~result~ column values are everywhere equal to thrice the matching value in the ~argument~ column.
@@ -44,7 +48,7 @@ Domains are used to denote a finite set of indices. They may be either discrete,
 *** Discrete domains
 Discrete domains are defined as a list of space-separated indices, wrapped in braces; /e.g./ ~{1 2 4 -2}~. Negative values are relative to the last index of the module.
 *** Comprehension domains
-Domains may also be defined as range, in which case another notation is used. The base notation are the colon-separated bounds, wrapped in square brackets, /e.g./ ~[2:4]~ covers ~{1 2 3 4}~. If the range is 0-based, the lower bound can be omitted; /e.g./ ~[4] == [0:4]~. Finally, a step can be specified with a third argument, /e.g./ ~[1:6:2] == {1 3 5}~.
+Domains may also be defined as range, in which case another notation is used. The base notation are the colon-separated bounds, wrapped in square brackets, /e.g./ ~[2:4]~ covers ~{1 2 3 4}~. If the range is 1-based, the lower bound can be omitted; /e.g./ ~[4] == [1:4]~. Finally, a step can be specified with a third argument, /e.g./ ~[1:6:2] == {1 3 5}~.
 ** Comments
 Corset only features line comments, starting with a semicolon (~;~) – which are often doubled by convention. No block comments are provided, but users may feel free to get creative with ASCII/Unicode-art they may see as useful to convey the meaning of comments.
 * The Type System
