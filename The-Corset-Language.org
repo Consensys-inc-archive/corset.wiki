@@ -12,13 +12,29 @@ systems targetting this scheme.
 * Constants
 * Columns
 * Constraints
-Several constraint types can be defined.
+Several constraint types can be defined, addressing different use cases. Although all other constraints can be built from only vanishing constraints and inclusion constraints, Corset offers syntactic sugar for semantically more specific constraint types.
 ** Vanishing Constraints
 ** Inclusion Constraints
+/Inclusion constraints/ proves (through a [[https://eprint.iacr.org/2020/315.pdf][plookup argument]]) that all the line-wise value sets of a given set of columns (or expressions) are included (not necessarily strictly) in the line-wise value sets of another set of columns (or expressions). This constraint family is the only one to be able to cross module boundaries, and thus allow to ‶link″ modules together. Therefore, involved columns should be qualified with their module name.
+
+These can semantically be compared to an SQL ~LEFT JOIN~ with a requirement of existence in the second table, where each set of columns plays the role of an SQL table.
+*** Syntax
+#+begin_src lisp
+  (defplookup <NAME>
+              ([<INCLUDING EXPRESSION>])
+              ([<INCLUDED EXPRESSION>]))
+#+end_src
+*** Example
+#+begin_src lisp
+  (defplookup mod1-contains-2×mod2
+              (mod1.A mod1.B mod1.C)
+              ((* 2 mod2.X) (* 2 mod2.Y) (* 2 mod2.Z)))
+#+end_src
+This proves that for all lines in the module ~mod2~, the tuple of values ~(2×x, 2×y, 2×z)~ from the columns (~X~, ~Y~, and ~Z~) is found in some tuple of the column (~A~, ~B~, ~C~) in the module ~mod1~.
 ** Range Constraints
 /Range constraints/ ensure that a given column has all its values between 0 and a given value.
 *** Syntax
-Range constraints are defined the following way, ensuring that all elements from `COLUMN` are stricly smaller than ~n~.
+Range constraints are defined the following way, ensuring that all elements from ~COLUMN~ are stricly smaller than ~n~.
 #+begin_src lisp
   (definrange <COLUMN> <n>)
 #+end_src
