@@ -1,6 +1,24 @@
 * The Inspector
 
-The /inspector/ tool, launched with ~corset inspect --trace <TRACEFILE> <CORSET FILES>~, lets the user inspect an existing trace file (in JSON or gzipped JSON format) as seen by the given constraint files. It is expected to be mostly useful to debug the generation process of trace files, which are unwieldy to examine in their natural format.
+The /inspector/ tool, triggered by the ~inspect~ subcommand (/e.g./ ~corset inspect --trace <TRACEFILE> <CORSET FILES>~), lets the user inspect an existing trace file (in JSON or gzipped JSON format) as seen by the given constraint files. It is expected to be mostly useful to debug the generation process of trace files, which are unwieldy to examine in their natural format.
+
+** Options
+
+#+BEGIN_SRC
+Usage: corset inspect [OPTIONS] --trace <TRACEFILE> [SOURCE]...
+
+Arguments:
+  [SOURCE]...  Either a file or a string containing the Corset code to process
+
+Options:
+  -T, --trace <TRACEFILE>  the trace to inspect
+  -v, --verbose...         More output per occurrence
+  -q, --quiet...           Less output per occurrence
+      --debug              Compile code in debug mode
+  -t, --threads <THREADS>  number of threads to use [default: 1]
+  -h, --help               Print help
+  -V, --version            Print version
+#+END_SRC
 
 ** The Inspector Interface
 
