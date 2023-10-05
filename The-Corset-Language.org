@@ -14,7 +14,7 @@ A constraint system, as defined by Corset, requires the following interacting pi
 
 The numeric values of the *columns* will then be provided in *traces*, that may satisfies the constraint system iff there are no incoherences between their numeric values and the defined constraints.
 ** Example
-Here is a toy constraint system enforcing that the given module is actually computing the multiplicative table of 3, from 0 to 10:
+Here is a toy constraint system enforcing that the ~table-of-3~ module is actually computing the multiplicative table of 3, from 0 to 10:
 #+begin_src lisp
   (module table-of-3) ;; define a module
   (defcolumns  ;; specifies that our traces will contain two columns, argument and result
@@ -31,6 +31,22 @@ Here is a toy constraint system enforcing that the given module is actually comp
 #+end_src
 
 This module will only be validated by a trace whose ~argument~ column sweep through the [0; 10] range, and whose ~result~ column values are everywhere equal to thrice the matching value in the ~argument~ column.
+* Atoms
+** Identifiers
+Identifiers in Corset are case-sensitive and may be made of any succession of unicode symbols. The only restrictions are:
+  - they must not start with a number;
+  - they can not contain a colon (~:~).
+Usual Lisp family conventions advise to use ~kebab-case-identifiers~, but Corset will not force it upon the user.
+** Numbers
+Immediate numbers may be expressed in decimal base (no prefix), in binary (using the ~0b~ prefix), or in hexadecimal (using the ~0x~ prefix).
+** Domains
+Domains are used to denote a finite set of indices. They may be either discrete, enumerating every single value, or comprehensive, defining whole sub-ranges at once.
+*** Discrete domains
+Discrete domains are defined as a list of space-separated indices, wrapped in braces; /e.g./ ~{1 2 4 -2}~. Negative values are relative to the last index of the module.
+*** Comprehension domains
+Domains may also be defined as range, in which case another notation is used. The base notation are the colon-separated bounds, wrapped in square brackets, /e.g./ ~[2:4]~ covers ~{1 2 3 4}~. If the range is 0-based, the lower bound can be omitted; /e.g./ ~[4] == [0:4]~. Finally, a step can be specified with a third argument, /e.g./ ~[1:6:2] == {1 3 5}~.
+** Comments
+Corset only features line comments, starting with a semicolon (~;~) – which are often doubled by convention. No block comments are provided, but users may feel free to get creative with ASCII/Unicode-art they may see as useful to convey the meaning of comments.
 * The Type System
 * Modules
 ** Why Modules?
