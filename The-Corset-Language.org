@@ -9,6 +9,32 @@ systems targetting this scheme.
 * A Corset Program Structure
 * The Type System
 * Modules
+** Why Modules?
+Although nothing prevents the user to only use the root context, Corset offers a module system to split constraints among several modules.
+
+The module system is naturally useful to group semantically linked constraint and columns, and to allow reusing the same names in different contexts, it also has deeper implications regarding the generated proof system.
+
+Indeed, it is required that all the columns within a module share the same size, and the only constraints allowed to cross module boundaries and interface them are inclusion constraints (detailed later on this page).
+
+Therefore, it is of the utmost importance to clearly design a constraint system split into modules, while keeping performances and memory usage in mind.
+** Syntax
+A module is simply entered through a =(module <NAME>)= instruction. A module can be spread among several files, and several modules may be defined within a single file – although the authors would advise against it for the sake of readability.
+
+Modules name starting with a ~#~ are reserved and can not be defined by the user.
+** Example
+#+begin_src lisp
+  (defcolumns A B) ;; those are top-level columns
+
+  (module mod1)      ;; all subsequent declarations are made whihin mod1
+  (defcolumns X Y Z) ;; these columns are only visible in mod1
+
+  (module mod2)      ;; we are now in mod2
+  (defcolumns T U)   ;; these columns are only visible in mod2
+
+  (defconstraint invalid () (eq! X T)) ;; invalid: X is not visible here
+
+  (defplookup valid (mod1.X mod1.Z) (T U)) ;; only inclusion constraints may refer to mod1 columns
+#+end_src
 * Constants
 * Columns
 * Constraints
