@@ -14,6 +14,40 @@ systems targetting this scheme.
 * Constraints
 Several constraint types can be defined, addressing different use cases. Although all other constraints can be built from only vanishing constraints and inclusion constraints, Corset offers syntactic sugar for semantically more specific constraint types.
 ** Vanishing Constraints
+/Vanishing constraints/ are the bread and butter of AIR constraint systems, and most probably the one that will be encountered most often.
+
+They ensure that a given polynomial expression on the target field vanishes at all evaluation points, each point corresponding to a line in a trace, /i.e./ the set of all involved column values at a given index.
+*** Syntax
+#+begin_src lisp
+  (defconstraint <NAME> ([:domain <DOMAIN>] [:guard <EXPRESSION>] [:perspective <NAME>])
+                 <EXPRESSION>)
+#+end_src
+**** Domain
+Vanishing constraints may be defined either on the integrality of the trace (/i.e./ they must hold at every line of the trace), or only on a discrete subset of the traces.
+
+By default, vanishing constraints are globally defined. However, they can be restricted to a discrete domain with the ~:domain~ keyword followed by a domain definition.
+**** Guards
+The ~:domain~ keyword restricts the constraint validity requirement to a static domain. However, this may not be expressive enough. At the cost of increasing the constraint degree, the ~:guard~ keyword allow to define a dynamic domain: the constraint will only be checked for trace lines where the given ~<EXPRESSION>~ is not null.
+**** Perspective
+Another way of restraining a constraint application domain is to enable it only within a given perspective, with the ~:perspective~ keyword. In this case, not only the constraint will only be checked for correctness within this perspective, but it will also be able to tap into the given perspective columns.
+**** Body
+The body of the constraint may be any expression. The only restriction is that the expression final type must be loobean, to ensure that the semantic matches the computation.
+*** Examples
+Here is how to define a simple global constraint, ensuring that column ~A~ is always equal to twice the column ~B~ :
+#+begin_src lisp
+  (defconstraint A-2-B () (eq! A (* 2 B)))
+#+end_src
+
+Were it wished to restrain this constraint to only the first and last line of the trace, the ~:domain~ keyword would be used:
+#+begin_src lisp
+  (defconstraint A-2-B-start-end (:domain {0 -1}) (eq! A (* 2 B)))
+#+end_src
+
+Alternatively, should this constraint only be triggered when ~C~ equals 32, the ~:guard~ keyword would be required:
+#+begin_src lisp
+  (defconstraints A-2-B-when-C-32 (:guard (eq B 32)) (eq! A (* 2 B)))
+#+end_src
+It should be noticed that the guard, being interpreted according to traditional boolean logic, uses the ~eq~ function, whereas the constraint body, being rquired to be a loobean, uses its loobean dual ~eq!~.
 ** Inclusion Constraints
 /Inclusion constraints/ proves (through a [[https://eprint.iacr.org/2020/315.pdf][plookup argument]]) that all the line-wise value sets of a given set of columns (or expressions) are included (not necessarily strictly) in the line-wise value sets of another set of columns (or expressions). This constraint family is the only one to be able to cross module boundaries, and thus allow to ‶link″ modules together. Therefore, involved columns should be qualified with their module name.
 
