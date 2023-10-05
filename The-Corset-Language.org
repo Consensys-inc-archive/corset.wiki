@@ -1,1 +1,40 @@
-WiP
+* Guiding Principles
+Corset offers a development environment for the writing of constraints
+compilable to an AIR backend. Therefore, the compilation target are polynomials
+on the underlying field; the constraint system is said to be satisfied when they
+equal zero at all of their evaluation points, as defined in the traces.
+
+The Corset language provides a high-level mean to develop complex constraint
+systems targetting this scheme.
+* A Corset Program Structure
+* The Type System
+* Constants
+* Columns
+* Constraints
+Several constraint types can be defined.
+** Vanishing Constraints
+** Inclusion Constraints
+** Range Constraints
+** Interleaving Constraints
+** Permutation Constraints
+/Permutation constraints/ ensure that, given two equally sized sets of columns, their line are exactly equals, albeit in a potentially different order. Moreover, an ordering can be defined on the second set columns, thus ensuring that the second set is a *sorted permutation* of the first set.
+*** Syntax
+Permutations (and sorting) constraints are defined the following way:
+#+begin_src lisp
+  (defpermutation ([ <NEW COLUMN> ])
+                  ([ <OLD COLUMN> | (<OLD COLUMN> <↑|↓>)]))
+#+end_src
+Sorting criterions are applied in their order of definitions, therefore it is important to declare the permutation constraint in the same order.
+*** Value Computation
+When required, Corset will automatically generate the new sorted columns. Therefore, it is not required to compute them in the trace generation process.
+*** Example
+#+begin_src lisp
+  (defpermutation (A' B' C')
+                  ((↓ A) (↑ B) C))
+#+end_src
+Here, ~A'~, ~B'~, and ~C'~ are defined as a sorted permutation of the columns ~A~, ~B~, and ~C~, in increasing order of ~A~ values, then in decreasing order of ~B~ values, and independently of ~C~ values.
+
+If the Unicode arrows are hard to type, you may replace ~↓~ with ~+~ and ~↑~ with ~-~.
+* Functions
+* Flow Control
+* Build System
