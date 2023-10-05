@@ -8,6 +8,7 @@ The Corset language provides a high-level mean to develop complex constraint
 systems targetting this scheme.
 * A Corset Program Structure
 * The Type System
+* Modules
 * Constants
 * Columns
 * Constraints
@@ -15,7 +16,31 @@ Several constraint types can be defined.
 ** Vanishing Constraints
 ** Inclusion Constraints
 ** Range Constraints
+/Range constraints/ ensure that a given column has all its values between 0 and a given value.
+*** Syntax
+Range constraints are defined the following way, ensuring that all elements from `COLUMN` are stricly smaller than ~n~.
+#+begin_src lisp
+  (definrange <COLUMN> <n>)
+#+end_src
+*** Example
+#+begin_src lisp
+  (definrange A 1025)
+#+end_src
+This ensures that for any ~a~ in ~A~, 0 ≤ ~a~ < 1025.
 ** Interleaving Constraints
+/Interleaving constraints/ declare a new column, which provably contains a regular interleaving of a given set of columns. /Id est/, if an interleaved column ~C~ is defined from ~A~ and ~B~, then ~C~ will contain the values ~[A0 B0 A1 B1 A2 B2 ... An Bn]~.
+*** Syntax
+Interleaving constraints are defined the following way:
+#+begin_src lisp
+  (definterleaved <NEW COLUMN> ([ <SOURCE COLUMN> ]))
+#+end_src
+*** Value Computation
+The newly declared column will automatically be computed by Corset when required, and thus does not need to be explicitely filled in the trace.
+*** Example
+#+begin_src lisp
+  (definterleaved C (A B))
+#+end_src
+This declares a new column ~C~, containing the interleaved values of ~A~ and ~B~, in this order.
 ** Permutation Constraints
 /Permutation constraints/ ensure that, given two equally sized sets of columns, their line are exactly equals, albeit in a potentially different order. Moreover, an ordering can be defined on the second set columns, thus ensuring that the second set is a *sorted permutation* of the first set.
 *** Syntax
@@ -24,7 +49,7 @@ Permutations (and sorting) constraints are defined the following way:
   (defpermutation ([ <NEW COLUMN> ])
                   ([ <OLD COLUMN> | (<OLD COLUMN> <↑|↓>)]))
 #+end_src
-Sorting criterions are applied in their order of definitions, therefore it is important to declare the permutation constraint in the same order.
+Sorting criterions are applied in their order of definitions, therefore it is important to declare the permutation constraint in the desired order.
 *** Value Computation
 When required, Corset will automatically generate the new sorted columns. Therefore, it is not required to compute them in the trace generation process.
 *** Example
