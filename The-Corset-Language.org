@@ -52,6 +52,32 @@ Domains may also be defined as range, in which case another notation is used. Th
 ** Comments
 Corset only features line comments, starting with a semicolon (~;~) – which are often doubled by convention. No block comments are provided, but users may feel free to get creative with ASCII/Unicode-art they may see as useful to convey the meaning of comments.
 * The Type System
+In order both to extract as much information as can be from the source for optimization purpose, and to help the user  avoid pitfalls while developing constraints systems, Corset feature a (hopefully) comprehensive type system.
+
+The type system is bidimesional, handling separately scale (dimensionality of a type) and magma[fn:1](numeric values accepted by a type).
+** Scale
+A type scale can either be:
+  - scalar :: it represents a single value, and is represented by its magma symbol;
+  - column :: it represents a column value, and is represented by its magma symbol surrounded by square braces;
+  - array :: it represents an array of columns, and is represented by its magma symbol surrounded by double square braces;
+  - list :: it represents a list of expressions, and is represented by its magma symbol surrounded by braces;
+  - any :: it does not care about its scale, and is represented by ∋ followed byt its magma symbol.
+** Magma
+The magma represents the type fo numeric values that can be stored in member of a given type. It can be:
+  - boolean :: represents a boolean value, either ~true~ or ~false~, represented as 𝔹;
+  - loobean :: a reversed boolean value, where truthiness is expressed trough nullity, represented as 𝕃;
+  - nibble :: a unsigned 4-bits value, represented as 𝟜;
+  - byte :: an unsigned 8-bits value, represented as 𝟠;
+  - native :: an element of the targetted Galois field, represented as 𝔽;
+  - integer :: an arbitrary-sized unsigned integer, represented as ~i<SIZE>~;
+  - anything :: this type does not care for its numeric values, represented as ∀.
+** Examples
+  - a column of booleans :: ~[𝔹]~
+  - anything made of nibbles :: ~∋𝟜~
+  - a column of anything :: ~[∀]~
+  - a 312 bits integer :: ~i312~
+  - anything of whatever :: ~∋∀~
+  - an array of byte columns :: ~[[𝟠]]~
 * Modules
 ** Why Modules?
 Although nothing prevents the user to only use the root context, Corset offers a module system to split constraints among several modules.
@@ -197,3 +223,7 @@ If the Unicode arrows are hard to type, you may replace ~↓~ with ~+~ and ~↑~
 * Functions
 * Flow Control
 * Build System
+
+* Footnotes
+
+[fn:1] The term ‶magma″ here is a deliberate abuse, as mathematicians have already stolen all the other fitting terms.
