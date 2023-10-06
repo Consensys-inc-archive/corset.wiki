@@ -5,7 +5,7 @@ on the underlying field; the constraint system is said to be satisfied when they
 equal zero at all of their evaluation points, as defined in the traces.
 
 The Corset language provides a high-level mean to develop complex constraint
-systems targetting this scheme.
+systems targeting this scheme.
 * A Corset Program Structure
 A constraint system, as defined by Corset, requires the following interacting pieces:
   - one or more *modules*;
@@ -68,7 +68,7 @@ The magma represents the type fo numeric values that can be stored in member of 
   - loobean :: a reversed boolean value, where truthiness is expressed trough nullity, represented as 𝕃;
   - nibble :: a unsigned 4-bits value, represented as 𝟜;
   - byte :: an unsigned 8-bits value, represented as 𝟠;
-  - native :: an element of the targetted Galois field, represented as 𝔽;
+  - native :: an element of the targeted Galois field, represented as 𝔽;
   - integer :: an arbitrary-sized unsigned integer, represented as ~i<SIZE>~;
   - anything :: this type does not care for its numeric values, represented as ∀.
 ** Examples
