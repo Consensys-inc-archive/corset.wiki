@@ -6,7 +6,7 @@ Corset comes with a standard library, that provides functions commonly used in t
 These functions implement boolean and loobean conditions on their operands.
 
 *** Conversion Functions
-  - =(force-bool x) ⊨ Any{M} ↦ 𝔹= :: force casts =x= as a boolean value; it is up to the user to ensure that =x= is indeed guaranteed to be a boolean. It is recommended to accompany any calls to this function to a =debug= call to =is-binary= on =x=.
+  - =(force-bool x) ⊨ Any{M} ↦ 𝔹= :: forcibly casts =x= as a boolean value; it is up to the user to ensure that =x= is indeed guaranteed to be a boolean. It is recommended to accompany any calls to this function to a =debug= call to =is-binary= on =x=.
 
 *** Cutoff Functions
 These functions returns values whose interpretation is based on their zero-ness, without any assumptions on their value in the non-zero range.
