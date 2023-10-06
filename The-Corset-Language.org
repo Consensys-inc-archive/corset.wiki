@@ -1,11 +1,7 @@
 * Guiding Principles
-Corset offers a development environment for the writing of constraints
-compilable to an AIR backend. Therefore, the compilation target are polynomials
-on the underlying field; the constraint system is said to be satisfied when they
-equal zero at all of their evaluation points, as defined in the traces.
+Corset offers a development environment for the writing of constraints compilable to an AIR backend. Therefore, the compilation target are polynomials on the underlying field; the constraint system is said to be satisfied when they equal zero at all of their evaluation points, as defined in the traces.
 
-The Corset language provides a high-level mean to develop complex constraint
-systems targeting this scheme.
+The Corset language provides a high-level mean to develop complex constraint systems targeting this scheme.
 * A Corset Program Structure
 A constraint system, as defined by Corset, requires the following interacting pieces:
   - one or more *modules*;
@@ -122,6 +118,43 @@ One or more constants may be defined in a single form:
     max-byte (- (^ 2 8) 1)) ;; OK: (- (^ 2 8) 1) can be statically computed
 #+end_src
 * Columns
+/Columns/, or /commitments/, or even /witnesses/, are where numerical values intervening in the constraint validation process are stored.
+
+Semantically, columns can be divided in three categories:
+  - input columns :: contain the input to the computation process that a module aims at proving;
+  - intermediary columns :: are used as working registers, or scratchpads, containing intermediate steps required to prove the computations process;
+  - output columns :: contains the result of the computations a module aims at proving.
+
+A distinction should be made between /atomic/ columns, declared through the ~defcolumns~ form, and other automatically generated columns. Atomic columns *must* be filled by the use and be present in the trace files submitted to the prover, whereas other columns (typically used as working registers to prove intermediate computations) are automatically generated and filled by Corset, and are transparent to the user.
+** Declaration
+The ~defcolumns~ form is used to declare atomic columns, using the following scheme:
+#+begin_src lisp
+  (defcolumns [<NAME> | (<NAME> [:<TYPE>] [<DOMAIN>] [:padding <VALUE>] [:display <BASE>])]+)
+#+end_src
+*** Type
+By default, columns are declared as columns of field elements (~[𝔽]~, /cf./ The Type System). However, the type magma may be changed. In general, users should aim to always use the smaller possible magma, as it may allow Corset to trigger optimizations when compiling the constraints.
+
+While parsing traces, Corset will ensure that the provided values for an atomic columns are compatible with its declared type, and will error otherwise.
+*** Domain
+By default, columns are unidimensional, meaning they contain a single value per row. However, it may be more meaningful to group together semantically linked columns, /e.g./ the bytes of an accumulator.
+
+In this case, array-like columns may be declared by affecting them to a domain (/cf./ the Atoms/Domains section); in which case the individual elements can be accessed as scalar values with the ~[<NAME> <INDEX>]~ notation. Accessing invalid indices will result in a compilation error.
+*** Padding
+The proving process requires that all columns have a length that is a power of two. As this is obviously not compatible, if per chance, with the arithmetization of the computation to be proven, Corset will pad all columns with dummy values to reach the next power of two of their natural length.
+
+However, in specific case, users may wish to impose a non-zero padding value. This may be accomplished with the ~:padding <VALUE>~ annotation on a column.
+*** Display
+By default, when debbuging or inspecting trace files, Corset will display column values in hexadecimal. However, this may not be the most appropriate way of doing so; thus, Corset offers the possibility of chosing another base with the ~:display~ annotation. It must be following by one of these keywords: ~:hex~ (hexadecimal; default behavior), ~:dec~ (decimal), ~:bin~ (binary), ~:bytes~ (grouped-by-two bytes in hexadecimal notation), ~:truthiness~ (~true~/~false~, applicable to boolean and loobean columns), ~:opcode~ (EVM opcode).
+** Example
+#+begin_src lisp
+  (defcolumns A) ;; the simplest way of defining a column of 𝔽
+
+  (defcolumns (B :bool)) ;; a column may be given an explicit type
+
+  (defcolumns (X :nibble :display :bin) ;; when debugging, display X values in binary
+              (Y :byte)
+              (Z [4])) ;; an array of 4 field element columns – first element may be accessed with [Z 1]
+#+end_src
 * Constraints
 Several constraint types can be defined, addressing different use cases. Although all other constraints can be built from only vanishing constraints and inclusion constraints, Corset offers syntactic sugar for semantically more specific constraint types.
 ** Vanishing Constraints
