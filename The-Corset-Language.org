@@ -72,6 +72,7 @@ The magma represents the type fo numeric values that can be stored in member of 
   - integer :: an arbitrary-sized unsigned integer, represented as ~i<SIZE>~;
   - anything :: this type does not care for its numeric values, represented as ∀.
 ** Examples
+Combining the two aspects of type definition, here is some types that might be encountered in a Corset constraint system:
   - a column of booleans :: ~[𝔹]~
   - anything made of nibbles :: ~∋𝟜~
   - a column of anything :: ~[∀]~
