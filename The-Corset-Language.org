@@ -138,7 +138,7 @@ While parsing traces, Corset will ensure that the provided values for an atomic 
 *** Domain
 By default, columns are unidimensional, meaning they contain a single value per row. However, it may be more meaningful to group together semantically linked columns, /e.g./ the bytes of an accumulator.
 
-In this case, array-like columns may be declared by affecting them to a domain (/cf./ the Atoms/Domains section); in which case the individual elements can be accessed as scalar values with the ~[<NAME> <INDEX>]~ notation. Accessing invalid indices will result in a compilation error.
+In this case, array-like columns may be declared by affecting them to a domain (/cf./ the Atoms/Domains section); in which case the individual elements can be accessed as scalar values with the ~[<NAME> <INDEX>]~ notation. Accessing invalid indices will result in a compilation error. The length of an array column can be obtained with the ~len~ function applied to the array.
 *** Padding
 The proving process requires that all columns have a length that is a power of two. As this is obviously not compatible, if per chance, with the arithmetization of the computation to be proven, Corset will pad all columns with dummy values to reach the next power of two of their natural length.
 
@@ -153,7 +153,7 @@ By default, when debbuging or inspecting trace files, Corset will display column
 
   (defcolumns (X :nibble :display :bin) ;; when debugging, display X values in binary
               (Y :byte)
-              (Z [4])) ;; an array of 4 field element columns – first element may be accessed with [Z 1]
+              (Z [4])) ;; an array of 4 field element columns – first element may be accessed with [Z 1]; and its length with (len Z)
 #+end_src
 * Constraints
 Several constraint types can be defined, addressing different use cases. Although all other constraints can be built from only vanishing constraints and inclusion constraints, Corset offers syntactic sugar for semantically more specific constraint types.
@@ -254,8 +254,101 @@ When required, Corset will automatically generate the new sorted columns. Theref
 Here, ~A'~, ~B'~, and ~C'~ are defined as a sorted permutation of the columns ~A~, ~B~, and ~C~, in increasing order of ~A~ values, then in decreasing order of ~B~ values, and independently of ~C~ values.
 
 If the Unicode arrows are hard to type, you may replace ~↓~ with ~+~ and ~↑~ with ~-~.
+* Builtin Forms
+Corset provides a few builtin forms that may be used to make constraint expressions more concise and readable.
+** Conditionals
+Conditionals are the fundamentals of many constraints. Thus, Corset provides two forms of the classic =If= statement, either in boolean or loobean logic.
+** Expression Lists
+When it makes semantical sense to group several expressions in the same constraint, the ~begin~ form may be used. It will create a list of expressions, that will only be satisfied when all the expressions it contains are satisfied (/i.e./ evaluate to 0 on their domain).
+*** Example
+#+begin_src lisp
+  ;; not so clearly conveys the meaning
+  (defconstraint initialization-1 ()
+                 (reset-stuff))
+  (defconstraint initialization-2 ()
+                 (set-to-0 x y z))
+  (defconstraint initialization-3 ()
+                 (check-whatever))
+
+
+  ;; clearly conveys the meaning
+  (defconstraint initialization ()
+                 (begin (reset-stuff)
+                        (set-to-0 x y z)
+                        (check-whatever)))
+#+end_src
+** Loops
+** Local Variables
+In order to make expression more readable, it is often desired to store complex computations in local variables, that are then injected in the final expression. In Corset, this is accomplished with the ~let~ form, which obeys to the following scheme:
+#+begin_src lisp
+  (let ([(<NAME> <DEFINITION)]+)
+       <EXPRESSION>)
+#+end_src
+*** Example
+#+begin_src lisp
+  ;; this:
+  (defpurefun (foobarize x y z)
+              (let ((foo (* 3 (+ x z)))
+                    (bar (+ (^ 2 8) (* z y)))
+                    (ize (* x y z x y z)))
+                (do-it foo bar ize)))
+
+  ;; is much clearer than:
+  (defpurefun (foobarize x y z)
+              (do-it (* 3 (+ x z)) (+ (^ 2 8) (* z y)) (* x y z x y z)))
+#+end_src
+** Folds
+** Debug
+The ~debug~ form will only be compiled when Corset is run with the ~--debug~ flag; otherwise, it will just be dropped from the generated constraint set.
+*** Example
+#+begin_src lisp
+  (defcolumns (X :bool))
+
+  ;; Better safe than sorry, but may be costly in production
+  (defconstraint X-is-really-boolean ()
+                 (debug (any! (eq! X 0)
+                              (eq! X 1))))
+#+end_src
 * Functions
-* Flow Control
+Repeated snippets of code may be factorized away in functions, improving the readability of the code and clarifying the underlying semantic.
+
+Functions in Corset are gradually typed, meaning that the user may impose type restrictions on the arguments, or specify the return type of the function.
+** Definition
+** Polymorphism
+Function polymorphism on the arguments is available, and is triggered when declaring multiple functions with the same name, but different types on the argument. When a polymorphic function is called, Corset will systematically call the one with the most restrictive typing.
+*** Example
+#+begin_src lisp
+  ;; Define a function normalizing a valut to {0, 1}
+
+  ;; In the general case, multiply x by its inverse
+  (defpurefun (norm x) (* x (inv x)))
+
+  ;; however, booleans are already normalized; no need to compute an inverse
+  (defpurefun (norm (x :bool)) x)
+
+
+  (defcolumns t (u :bool))
+
+  ... (norm t) ... ;; t is not a boolean, the first version will be called
+  ... (norm u) ... ;; u is a boolean, the second version will be called
+#+end_src
+** Pure Functions
+The ~defpurefun~ form behaves similarly to the ~defun~, with the only nuance that functions defined with is can not access any object outside of their arguments and constants. This purity of the scoping helps ensuring a predictable behavior, by avoiding /e.g./ unexpected shadowing.
+
+As a rule of thumb, declaring function as pure should be the default, falling down on impure functions only when absoltely required.
+*** Example
+#+begin_src lisp
+  (defcolumns A B)
+
+  (defun (A-plus-2)
+      (+ A 2)) ;; OK
+
+  (defpurefun (A-plus-2)
+              (+ A 2)) ;; KO: A is not an argument and can not be reached from a pure function
+
+  (defpurefun (plus-2 X)
+              (+ X 2)) ;; OK: X is an argument of plus-2; called as (plus-2 A) later on
+#+end_src
 * Build System
 
 * Footnotes
