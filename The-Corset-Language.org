@@ -278,6 +278,29 @@ When it makes semantical sense to group several expressions in the same constrai
                         (check-whatever)))
 #+end_src
 ** Loops
+Repetitive operations may be expressed in a shorter ways through loop. It should be understood that “loops” in Corset are more akin to an automated code generation than a standard loop, as Corset programs are not executed /per se/, but compiled down to circuits.
+
+The ~for~ loop adheres to the following structure:
+#+begin_src lisp
+  (for <VARIABLE> <DOMAIN> <BODY>)
+#+end_src
+~VARIABLE~ will be introduced as a local binding, the domain follows the standard domain syntax (/cf./ the Atoms/Domains section), and the body will be repeated for each value ~VARIABLE~ can take over ~DOMAIN~.
+
+The output type will be a list of expressions, of the same cardinality than ~DOMAIN~.
+*** Example
+#+begin_src lisp
+  ;; a standard loop over 1-6
+  (for i [6] (foobar i))
+
+
+  ;; loop over discrete values
+  (for i {1 3 5} (something i))
+
+  ;; loops can be nested
+  (for i [4]
+       (for j {1 3 5}
+            (some-function i j)))
+#+end_src
 ** Local Variables
 In order to make expression more readable, it is often desired to store complex computations in local variables, that are then injected in the final expression. In Corset, this is accomplished with the ~let~ form, which obeys to the following scheme:
 #+begin_src lisp
@@ -314,23 +337,28 @@ Repeated snippets of code may be factorized away in functions, improving the rea
 
 Functions in Corset are gradually typed, meaning that the user may impose type restrictions on the arguments, or specify the return type of the function.
 ** Definition
-** Polymorphism
-Function polymorphism on the arguments is available, and is triggered when declaring multiple functions with the same name, but different types on the argument. When a polymorphic function is called, Corset will systematically call the one with the most restrictive typing.
-*** Example
+Functions are defined with the `defun` and `defpurefun` forms, with the following syntax:
 #+begin_src lisp
-  ;; Define a function normalizing a valut to {0, 1}
+  (def[puref]un (<NAME>|(<NAME> :type) [<ARG> | (ARG :type)]*)
+                (<BODY>))
+#+end_src
+For instance, here is the function defining how to square a number:
+#+begin_src lisp
+  (defun (square x) (* x x))
+#+end_src
+** Typing
+By default, function arguments are assumed to be native integers, and Corset will do its best to infer the function result type. However, both the arguments and the function types may be specified, which may lead to better optimization down the line.
+#+begin_src lisp
+  ;; this declares a function only accepting types compatible with byte
+  (defpurefun (byte-square (x :byte)) (* x x))
+#+end_src
 
-  ;; In the general case, multiply x by its inverse
-  (defpurefun (norm x) (* x (inv x)))
-
-  ;; however, booleans are already normalized; no need to compute an inverse
-  (defpurefun (norm (x :bool)) x)
-
-
-  (defcolumns t (u :bool))
-
-  ... (norm t) ... ;; t is not a boolean, the first version will be called
-  ... (norm u) ... ;; u is a boolean, the second version will be called
+If Corset detects a discrepancy between the inferred output type and the declared one, it will emit a warning, unless the function has been annotated with the ~:nowarn~ keyword.
+#+begin_src lisp
+  ;; Corset is not smart enough to know that 1 - boolean is a boolean itself
+  ;; So we force the output type of the function
+  (defpurefun ((not :bool :nowarn) (x :bool))
+              (- 1 x))
 #+end_src
 ** Pure Functions
 The ~defpurefun~ form behaves similarly to the ~defun~, with the only nuance that functions defined with is can not access any object outside of their arguments and constants. This purity of the scoping helps ensuring a predictable behavior, by avoiding /e.g./ unexpected shadowing.
@@ -348,6 +376,24 @@ As a rule of thumb, declaring function as pure should be the default, falling do
 
   (defpurefun (plus-2 X)
               (+ X 2)) ;; OK: X is an argument of plus-2; called as (plus-2 A) later on
+#+end_src
+** Polymorphism
+Function polymorphism on the arguments is available, and is triggered when declaring multiple functions with the same name, but different types on the argument. When a polymorphic function is called, Corset will systematically call the one with the most restrictive typing.
+*** Example
+#+begin_src lisp
+  ;; Define a function normalizing a valut to {0, 1}
+
+  ;; In the general case, multiply x by its inverse
+  (defpurefun (norm x) (* x (inv x)))
+
+  ;; however, booleans are already normalized; no need to compute an inverse
+  (defpurefun (norm (x :bool)) x)
+
+
+  (defcolumns t (u :bool))
+
+  ... (norm t) ... ;; t is not a boolean, the first version will be called
+  ... (norm u) ... ;; u is a boolean, the second version will be called
 #+end_src
 * Build System
 
