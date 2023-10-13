@@ -189,7 +189,7 @@ Were it wished to restrain this constraint to only the first and last line of th
 
 Alternatively, should this constraint only be triggered when ~C~ equals 32, the ~:guard~ keyword would be required:
 #+begin_src lisp
-  (defconstraints A-2-B-when-C-32 (:guard (eq B 32)) (eq! A (* 2 B)))
+  (defconstraints A-2-B-when-C-32 (:guard (eq C 32)) (eq! A (* 2 B)))
 #+end_src
 It should be noticed that the guard, being interpreted according to traditional boolean logic, uses the ~eq~ function, whereas the constraint body, being rquired to be a loobean, uses its loobean dual ~eq!~.
 ** Inclusion Constraints
