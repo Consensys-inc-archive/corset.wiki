@@ -23,9 +23,9 @@ Here is a toy constraint system enforcing that the ~table-of-3~ module is actual
 
   (defconstraint check-multiplications () (eq! result (* 3 argument)))  ;; each result is equal to 3×argument
 
-  (defconstraint first-argument (:domain {0}) (eq! argument START))     ;; argument[0] == START
+  (defconstraint first-argument (:domain {0}) (eq! argument START))     ;; argument[0] == 0
 
-  (defconstraint last-argument (:domain {-1}) (eq! argument END))       ;; argument[:last] == END
+  (defconstraint last-argument (:domain {-1}) (eq! argument END))       ;; argument[:last] == 10
 
   (defconstaint argument-increase () (will-inc! argument 1))            ;; argument[i+1] = argument[i] + 1
 #+end_src
