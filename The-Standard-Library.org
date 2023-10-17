@@ -30,7 +30,7 @@ These functions returns loobean values, which are equal to =0= when the function
   - =(neq! x y) ⊨ (Any{M} Any{M}) ↦ 𝕃= :: returns =1= if =x= and =y= are equals, and =0= otherwise
   - =(and! x y) ⊨ (Any{M} Any{M}) ↦ 𝕃= :: returns =0= if =x= and =y= are non-zero, and a non-zero value otherwise
   - =(or! x y) ⊨ (Any{M} Any{M}) ↦ 𝕃= :: returns =0= if at least one of =x= and =y= are non-zero, and a non-zero value otherwise
-  - =(any! x...)  ⊨ (Any{M} ...) ↦ 𝕃= :: returns =0= if any of its arguments are non-zero, a non-zero value otherwise otherwise
+  - =(any! x...)  ⊨ (Any{M} ...) ↦ 𝕃= :: returns =0= if any of its arguments is zero, a non-zero value otherwise otherwise
   - =(all! x...)  ⊨ (Any{M} ...) ↦ 𝕃= :: returns =0= if all of its arguments are zero, a non-zero value otherwise
 
 ** Chronological Functions
