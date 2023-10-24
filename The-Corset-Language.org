@@ -44,7 +44,7 @@ Domains are used to denote a finite set of indices. They may be either discrete,
 *** Discrete domains
 Discrete domains are defined as a list of space-separated indices, wrapped in braces; /e.g./ ~{1 2 4 -2}~. Negative values are relative to the last index of the module.
 *** Comprehension domains
-Domains may also be defined as range, in which case another notation is used. The base notation are the colon-separated bounds, wrapped in square brackets, /e.g./ ~[2:4]~ covers ~{1 2 3 4}~. If the range is 1-based, the lower bound can be omitted; /e.g./ ~[4] == [1:4]~. Finally, a step can be specified with a third argument, /e.g./ ~[1:6:2] == {1 3 5}~.
+Domains may also be defined as range, in which case another notation is used. The base notation are the colon-separated bounds, wrapped in square brackets, /e.g./ ~[2:4]~ covers ~{2 3 4}~. If the range is 1-based, the lower bound can be omitted; /e.g./ ~[4] == [1:4]~. Finally, a step can be specified with a third argument, /e.g./ ~[1:6:2] == {1 3 5}~.
 ** Comments
 Corset only features line comments, starting with a semicolon (~;~) – which are often doubled by convention. No block comments are provided, but users may feel free to get creative with ASCII/Unicode-art they may see as useful to convey the meaning of comments.
 * The Type System
