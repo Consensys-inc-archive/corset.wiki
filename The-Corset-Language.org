@@ -323,6 +323,8 @@ In order to make expression more readable, it is often desired to store complex 
 ** Folds
 ** Debug
 The ~debug~ form will only be compiled when Corset is run with the ~--debug~ flag; otherwise, it will just be dropped from the generated constraint set.
+
+It is intended to mark parts of the constraint system that may be costly to run in production, but may be useful as sanity check in the development phase.
 *** Example
 #+begin_src lisp
   (defcolumns (X :bool))
