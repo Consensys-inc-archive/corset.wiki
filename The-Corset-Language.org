@@ -5,7 +5,7 @@ The Corset language provides a high-level mean to develop complex constraint sys
 * A Corset Program Structure
 A constraint system, as defined by Corset, requires the following interacting pieces:
   - one or more *modules*;
-  - each containing constraints on several *columns*, or *commitments*;
+  - each containing several *columns*, or *commitments* – similar to variables & inputs in traditional programming;
   - and several *constraints* on these columns.
 
 The numeric values of the *columns* will then be provided in *traces*, that may satisfies the constraint system iff there are no incoherences between their numeric values and the defined constraints.
