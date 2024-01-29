@@ -40,7 +40,7 @@ Usual Lisp family conventions advise to use ~kebab-case-identifiers~, but Corset
 ** Numbers
 Immediate numbers may be expressed in decimal base (no prefix), in binary (using the ~0b~ prefix), or in hexadecimal (using the ~0x~ prefix).
 ** Domains
-Domains are used to denote a finite set of indices. They may be either discrete, enumerating every single value, or comprehensive, defining whole sub-ranges at once.
+Domains are used to denote a finite set of indices. They are used, for instance, for array definition and constraint definition domains. They may be either discrete, enumerating every single value, or comprehensive, defining whole sub-ranges at once.
 *** Discrete domains
 Discrete domains are defined as a list of space-separated indices, wrapped in braces; /e.g./ ~{1 2 4 -2}~. Negative values are relative to the last index of the module.
 *** Comprehension domains
@@ -50,7 +50,7 @@ Corset only features line comments, starting with a semicolon (~;~) – which ar
 * The Type System
 In order both to extract as much information as can be from the source for optimization purpose, and to help the user  avoid pitfalls while developing constraints systems, Corset feature a (hopefully) comprehensive type system.
 
-The type system is bidimesional, handling separately scale (dimensionality of a type) and magma[fn:1](numeric values accepted by a type).
+The type system is tridimensional, handling separately scale (dimensionality of a type), magma[fn:1](numeric values accepted by a type), and conditioning (whether an expression can be used as a condition in a conditional statement).
 ** Scale
 A type scale can either be:
   - scalar :: it represents a single value, and is represented by its magma symbol;
@@ -59,17 +59,21 @@ A type scale can either be:
   - list :: it represents a list of expressions, and is represented by its magma symbol surrounded by braces;
   - any :: it does not care about its scale, and is represented by ∋ followed byt its magma symbol.
 ** Magma
-The magma represents the type fo numeric values that can be stored in member of a given type. It can be:
-  - boolean :: represents a boolean value, either ~true~ or ~false~, represented as 𝔹;
-  - loobean :: a reversed boolean value, where truthiness is expressed trough nullity, represented as 𝕃;
+The magma represents the type of numeric values that can be stored in member of a given type. It can be:
+  - binary :: a type that can only bear one-bit values, represented as 𝟙;
   - nibble :: a unsigned 4-bits value, represented as 𝟜;
   - byte :: an unsigned 8-bits value, represented as 𝟠;
   - native :: an element of the targeted Galois field, represented as 𝔽;
   - integer :: an arbitrary-sized unsigned integer, represented as ~i<SIZE>~;
   - anything :: this type does not care for its numeric values, represented as ∀.
+** Conditioning
+The conditioning of an expression determines whether and how it may be used as the condition in a conditional statement
+  - boolean :: represents a boolean value, either ~true~ or ~false~, represented as 𝔹;
+  - loobean :: a reversed boolean value, where truthiness is expressed trough nullity, represented as 𝕃;
+  - unconditioned :: the expression bearing this conditioning can not be used as a condition -- this is the default state.
 ** Examples
 Combining the two aspects of type definition, here is some types that might be encountered in a Corset constraint system:
-  - a column of booleans :: ~[𝔹]~
+  - a column of binary booleans :: ~[𝟙->𝔹]~
   - anything made of nibbles :: ~∋𝟜~
   - a column of anything :: ~[∀]~
   - a 312 bits integer :: ~i312~
@@ -174,6 +178,8 @@ By default, vanishing constraints are globally defined. However, they can be res
 The ~:domain~ keyword restricts the constraint validity requirement to a static domain. However, this may not be expressive enough. At the cost of increasing the constraint degree, the ~:guard~ keyword allow to define a dynamic domain: the constraint will only be checked for trace lines where the given ~<EXPRESSION>~ is not null.
 **** Perspective
 Another way of restraining a constraint application domain is to enable it only within a given perspective, with the ~:perspective~ keyword. In this case, not only the constraint will only be checked for correctness within this perspective, but it will also be able to tap into the given perspective columns.
+
+As constraints defined within a perspective may need to access columns defined in another perspective, a special syntax allows to refer to columns specific to another perspective: ~PERSPECTIVE/COLUMN~.
 **** Body
 The body of the constraint may be any expression. The only restriction is that the expression final type must be loobean, to ensure that the semantic matches the computation.
 *** Examples
@@ -257,7 +263,7 @@ If the Unicode arrows are hard to type, you may replace ~↓~ with ~+~ and ~↑~
 * Builtin Forms
 Corset provides a few builtin forms that may be used to make constraint expressions more concise and readable.
 ** Conditionals
-Conditionals are the fundamentals of many constraints. Thus, Corset provides two forms of the classic =If= statement, either in boolean or loobean logic.
+Conditionals are the fundamentals of many constraints. Thus, Corset provides the classic =If= statement, in the form of the ~(if COND THEN [ELSE])~ expression. ~COND~ has to be bear a conditioning, be it boolean or loobean.
 ** Expression Lists
 When it makes semantical sense to group several expressions in the same constraint, the ~begin~ form may be used. It will create a list of expressions, that will only be satisfied when all the expressions it contains are satisfied (/i.e./ evaluate to 0 on their domain).
 *** Example
