@@ -310,7 +310,7 @@ The output type will be a list of expressions, of the same cardinality than ~DOM
 ** Local Variables
 In order to make expression more readable, it is often desired to store complex computations in local variables, that are then injected in the final expression. In Corset, this is accomplished with the ~let~ form, which obeys to the following scheme:
 #+begin_src lisp
-  (let ([(<NAME> <DEFINITION)]+)
+  (let ([(<NAME> <DEFINITION>)]+)
        <EXPRESSION>)
 #+end_src
 *** Example
